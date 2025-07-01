@@ -3,10 +3,17 @@ package handlers
 import (
 	"fmt"
 
+	w "video-chat/pkg/webrtc"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
 	guuid "github.com/google/uuid"
 )
+
+type websocketMessage struct {
+	Event string `json:"event"`
+	Data  string `json:"data"`
+}
 
 func Room(c *fiber.Ctx) error {
 	uuid := c.Params("uuid")
@@ -31,8 +38,18 @@ func RoomWebsocket(c *websocket.Conn) {
 
 	_, _, room := createOrGetRoom(uuid)
 
+	w.RoomConn(c, room.Peers)
+
 }
 
-func createOrGetRoom(uuid string) (string, string, Room) {
+func createOrGetRoom(uuid string) (string, string, *w.Room) {
+
+}
+
+func RoomViewerWebsocket(c *websocket.Conn) {
+
+}
+
+func roomViewerConn(c *websocket.Conn, p *w.Peers) {
 
 }
