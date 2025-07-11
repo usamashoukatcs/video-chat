@@ -2,10 +2,12 @@ package webrtc
 
 import (
 	"encoding/json"
+	"log"
 	"os"
 	"sync"
 
-	"github.com/fasthttp/websocket"
+	"github.com/gofiber/websocket/v2"
+	"github.com/pion/webrtc/v3"
 )
 
 func StreamConn(c *websocket.Conn, p *Peers) {
@@ -17,7 +19,7 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 
 	peerConnection, err := webrtc.NewPeerConnection(config)
 	if err != nil {
-		log.Pringln(err)
+		log.Println(err)
 		return
 	}
 
@@ -35,8 +37,8 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 	newPeer := PeerConnectionState{
 		PeerConnection: peerConnection,
 		Websocket: &ThreadSafeWriter{
-			Conn: c,
-			Mutex, sync.Mutex{},
+			Conn:  c,
+			Mutex: sync.Mutex{},
 		},
 	}
 
@@ -44,7 +46,7 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 	p.Connections = append(p.Connections, newPeer)
 	p.ListLock.Unlock()
 
-	log.Printkn(p.Connections)
+	log.Println(p.Connections)
 
 	peerConnection.OnICECandidate(func(i *webrtc.ICECandidate) {
 		if i == nil {
@@ -61,7 +63,7 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 			Event: "candidate",
 			Data:  string(candidateString),
 		}); writeErr != nil {
-			log.Pringln(writeErr)
+			log.Println(writeErr)
 		}
 	})
 
@@ -69,9 +71,8 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 		switch pp {
 		case webrtc.PeerConnectionStateFailed:
 			if err := peerConnection.Close(); err != nil {
-				log.Pringln(err)
+				log.Println(err)
 			}
-
 		case webrtc.PeerConnectionStateClosed:
 			p.SignalPeerConnections()
 		}
@@ -92,8 +93,8 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 
 		switch message.Event {
 		case "candidate":
-			candidate := webrtc.ICECandidateInin{}
-			if err := json.Unmarshal([]byte(message.Date), &candidate); err != nil {
+			candidate := webrtc.ICECandidateInit{}
+			if err := json.Unmarshal([]byte(message.Data), &candidate); err != nil {
 				log.Println(err)
 				return
 			}
