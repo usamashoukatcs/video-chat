@@ -3,9 +3,10 @@ package handlers
 import (
 	"video-chat/pkg/chat"
 
+	w "video-chat/pkg/webrtc"
+
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
-	w "video-chat/pkg/webrtc"
 )
 
 func RoomChat(c *fiber.Ctx) error {
@@ -42,7 +43,7 @@ func StreamChatWebsocket(c *websocket.Conn) {
 
 	w.RoomsLock.Lock()
 
-	if stream, ok := w.Streams{suuid}; ok {
+	if stream, ok := w.Streams[suuid]; ok {
 		w.RoomsLock.Unlock()
 		if stream.Hub == nil {
 			hub := chat.NewHub()

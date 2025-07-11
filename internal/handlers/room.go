@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
 	guuid "github.com/google/uuid"
+	"github.com/pion/webrtc/v3"
 )
 
 type websocketMessage struct {
@@ -116,7 +117,6 @@ func roomViewerConn(c *websocket.Conn, p *w.Peers) {
 			if err != nil {
 				return
 			}
-
 			w.Write([]byte(fmt.Sprintf("%d", len(p.Connections))))
 		}
 	}
