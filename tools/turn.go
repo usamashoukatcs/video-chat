@@ -33,13 +33,13 @@ func main() {
 		log.Panicf("failed toc reate TURN server listener: %s", err)
 	}
 
-	usersMap := map[string][]byte{}
+	userMap := map[string][]byte{}
 
 	for _, kv := range regexp.MustCompile(`(\w+)=(\w+)`).FindAllStringSubmatch(*users, -1) {
-		usersMap[kv[1]] = turn.GenerateAuthKey(kv[1], *realm, kv[2])
+		userMap[kv[1]] = turn.GenerateAuthKey(kv[1], *realm, kv[2])
 	}
 
-	s, err := turn.NewServer(turn.ServerConfigs{
+	s, err := turn.NewServer(turn.ServerConfig{
 		Realm: *realm,
 		AuthHandler: func(username string, realm string, srcAddr net.Addr) ([]byte, bool) {
 			if key, ok := userMap[username]; ok {
@@ -48,7 +48,7 @@ func main() {
 			return nil, false
 		},
 
-		PacketConnConfigs: []turn.PPacketConnConfig{{
+		PacketConnConfigs: []turn.PacketConnConfig{{
 			PacketConn: udpListener,
 			RelayAddressGenerator: &turn.RelayAddressGeneratorPortRange{
 				RelayAddress: net.ParseIP(*publicIP),

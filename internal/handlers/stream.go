@@ -34,14 +34,14 @@ func Stream(c *fiber.Ctx) error {
 			"Type":                "stream",
 		}, "layouts/main")
 	}
-	w.RoomsUnlock()
+	w.RoomsLock.Unlock()
 	return c.Render("stream", fiber.Map{
 		"NoStream": "true",
 		"Leave":    "true",
 	}, "layouts/main")
 }
 
-func StreamWebSocket(c *websocket.Conn) {
+func StreamWebsocket(c *websocket.Conn) {
 	suuid := c.Params("suuid")
 	if suuid == "" {
 		return
@@ -50,13 +50,13 @@ func StreamWebSocket(c *websocket.Conn) {
 	w.RoomsLock.Lock()
 	if stream, ok := w.Streams[suuid]; ok {
 		w.RoomsLock.Unlock()
-		w.StreamConn(c, streams.Peers)
+		w.StreamConn(c, stream.Peers)
 		return
 	}
 	w.RoomsLock.Unlock()
 }
 
-func StreamViewerWebSocket(c *websocket.Conn) {
+func StreamViewerWebsocket(c *websocket.Conn) {
 	suuid := c.Params("suuid")
 	if suuid == "" {
 		return
@@ -65,7 +65,7 @@ func StreamViewerWebSocket(c *websocket.Conn) {
 	w.RoomsLock.Lock()
 	if stream, ok := w.Streams[suuid]; ok {
 		w.RoomsLock.Unlock()
-		ViewerConn(c, streams.Peers)
+		viewerConn(c, stream.Peers)
 		return
 	}
 	w.RoomsLock.Unlock()

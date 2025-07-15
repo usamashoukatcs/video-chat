@@ -93,6 +93,7 @@ function connect(stream) {
 
 	stream.getTracks().forEach(track => pc.addTrack(track, stream))
 
+	console.log("RoomWebsocketAddr:", RoomWebsocketAddr);
 	let ws = new WebSocket(RoomWebsocketAddr)
 	pc.onicecandidate = e => {
 		if (!e.candidate) {

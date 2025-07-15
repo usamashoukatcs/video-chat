@@ -73,7 +73,7 @@ video {
   box-shadow: 5px 5px #F5E79D;
   z-index: 99;
   position: fixed;
-  bottom: 20px;
+  /* bottom: 20px; */
   right: 50px;
   width: 22%;
 }
@@ -96,6 +96,10 @@ video {
   margin-left: 10px;
   border-radius: 5%;
   word-wrap: break-word;
+}
+
+ #chat .body #log {
+  margin-bottom: 20px;
 }
 
 .chat .send {

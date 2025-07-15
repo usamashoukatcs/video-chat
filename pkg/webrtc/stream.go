@@ -25,8 +25,8 @@ func StreamConn(c *websocket.Conn, p *Peers) {
 
 	defer peerConnection.Close()
 
-	for _, typ := range []webrtc.RTPCodecType{webrtc.RTPCodecTypeVideo, webrtc.RTPCodecTypeAuido} {
-		if _, err := peerConnection.AddTransceiverFromKind(typ, webrtc.RTPTranseiverInit{
+	for _, typ := range []webrtc.RTPCodecType{webrtc.RTPCodecTypeVideo, webrtc.RTPCodecTypeAudio} {
+		if _, err := peerConnection.AddTransceiverFromKind(typ, webrtc.RTPTransceiverInit{
 			Direction: webrtc.RTPTransceiverDirectionRecvonly,
 		}); err != nil {
 			log.Println(err)

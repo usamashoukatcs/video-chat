@@ -10,7 +10,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/logger"
-	"github.com/gofiber/template/html"
+	"github.com/gofiber/template/html/v2"
 	"github.com/gofiber/websocket/v2"
 )
 
@@ -24,7 +24,7 @@ func Run() error {
 	flag.Parse()
 
 	if *addr == ":" {
-		*addr = ":8080"
+		*addr = ":8081"
 	}
 
 	engine := html.New("./views", ".html")
@@ -51,14 +51,14 @@ func Run() error {
 	}))
 
 	app.Get("/stream/:ssuid/chat/websocket", websocket.New(handlers.StreamChatWebsocket))
-	app.Get("/stream/:ssuid/viewer/websocket", websocket.New(hanlders.StreamViewerWebsocket))
+	app.Get("/stream/:ssuid/viewer/websocket", websocket.New(handlers.StreamViewerWebsocket))
 
 	app.Static("/", "./assets")
 
 	w.Rooms = make(map[string]*w.Room)
 	w.Streams = make(map[string]*w.Room)
 
-	go dispathKeyFrames()
+	go dispatchKeyFrames()
 
 	if *cert != "" {
 		return app.ListenTLS(*addr, *cert, *key)
@@ -70,7 +70,7 @@ func Run() error {
 func dispatchKeyFrames() {
 	for range time.NewTicker(time.Second * 3).C {
 		for _, room := range w.Rooms {
-			room.Peers.DispatchKeyFrames()
+			room.Peers.DispatchKeyFrame()
 		}
 	}
 }

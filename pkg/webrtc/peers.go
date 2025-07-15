@@ -23,12 +23,12 @@ var (
 		ICETransportPolicy: webrtc.ICETransportPolicyRelay,
 		ICEServers: []webrtc.ICEServer{
 			{
-				URLs: []string{"turn:turn.localhost:3478"},
+				URLs: []string{"stun:turn.localhost:3478"},
 			},
 			{
 				URLs:           []string{"turn:turn.localhost:3478"},
 				Username:       "usama",
-				Credentials:    "shoukat",
+				Credential:     "shoukat",
 				CredentialType: webrtc.ICECredentialTypePassword,
 			},
 		},
@@ -163,7 +163,7 @@ func (p *Peers) SignalPeerConnections() {
 		return
 	}
 
-	for syncAttempt := 0; syncAttempt < 25; syncAttempt++ {
+	for syncAttempt := 0; ; syncAttempt++ {
 		if syncAttempt == 25 {
 			go func() {
 				time.Sleep(time.Second * 3)

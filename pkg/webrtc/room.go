@@ -12,23 +12,18 @@ import (
 
 func RoomConn(c *websocket.Conn, p *Peers) {
 	var config webrtc.Configuration
-
 	if os.Getenv("ENVIRONMENT") == "PRODUCTION" {
 		config = turnConfig
 	}
-
 	peerConnection, err := webrtc.NewPeerConnection(config)
 	if err != nil {
 		log.Print(err)
 		return
 	}
-
 	defer peerConnection.Close()
 
-	for _, typ := range []webrtc.RTPCodecType{
-		webrtc.RTPCodecTypeVideo, webrtc.RTPCodecTypeAudio,
-	} {
-		if _, err := peerConnection.AddTransceiverFromKind(typ, webrtc.RTPTranseiverInit{
+	for _, typ := range []webrtc.RTPCodecType{webrtc.RTPCodecTypeVideo, webrtc.RTPCodecTypeAudio} {
+		if _, err := peerConnection.AddTransceiverFromKind(typ, webrtc.RTPTransceiverInit{
 			Direction: webrtc.RTPTransceiverDirectionRecvonly,
 		}); err != nil {
 			log.Print(err)
@@ -41,11 +36,9 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 		Websocket: &ThreadSafeWriter{
 			Conn:  c,
 			Mutex: sync.Mutex{},
-		},
-	}
+		}}
 
 	// Add our new PeerConnection to global list
-
 	p.ListLock.Lock()
 	p.Connections = append(p.Connections, newPeer)
 	p.ListLock.Unlock()
@@ -53,7 +46,6 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 	log.Println(p.Connections)
 
 	// Trickle ICE. Emit server candidate to client
-
 	peerConnection.OnICECandidate(func(i *webrtc.ICECandidate) {
 		if i == nil {
 			return
@@ -68,18 +60,17 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 		if writeErr := newPeer.Websocket.WriteJSON(&websocketMessage{
 			Event: "candidate",
 			Data:  string(candidateString),
-		}); err != nil {
+		}); writeErr != nil {
 			log.Println(writeErr)
 		}
 	})
 
-	// If peerConnection is closed, remove it from global list
-
+	// If PeerConnection is closed remove it from global list
 	peerConnection.OnConnectionStateChange(func(pp webrtc.PeerConnectionState) {
 		switch pp {
 		case webrtc.PeerConnectionStateFailed:
 			if err := peerConnection.Close(); err != nil {
-				log.Println(err)
+				log.Print(err)
 			}
 		case webrtc.PeerConnectionStateClosed:
 			p.SignalPeerConnections()
@@ -87,17 +78,14 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 	})
 
 	peerConnection.OnTrack(func(t *webrtc.TrackRemote, _ *webrtc.RTPReceiver) {
-		//Create a track to fan out our incoming video to all peers
-
+		// Create a track to fan out our incoming video to all peers
 		trackLocal := p.AddTrack(t)
 		if trackLocal == nil {
 			return
 		}
-
 		defer p.RemoveTrack(trackLocal)
 
 		buf := make([]byte, 1500)
-
 		for {
 			i, _, err := t.Read(buf)
 			if err != nil {
@@ -108,12 +96,10 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 				return
 			}
 		}
-
 	})
 
 	p.SignalPeerConnections()
 	message := &websocketMessage{}
-
 	for {
 		_, raw, err := c.ReadMessage()
 		if err != nil {
@@ -131,6 +117,7 @@ func RoomConn(c *websocket.Conn, p *Peers) {
 				log.Println(err)
 				return
 			}
+
 			if err := peerConnection.AddICECandidate(candidate); err != nil {
 				log.Println(err)
 				return
