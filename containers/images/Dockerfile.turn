@@ -2,10 +2,10 @@ FROM golang:1.24.4-alpine3.22
 WORKDIR /src
 
 COPY go.mod go.sum ./
-RUN go mod downlaod
+RUN go mod download
 COPY . .
 
-RUN CGO_ENABLED=0 go build-o /bin/app ./tools/turn
+RUN CGO_ENABLED=0 go build -o /bin/app ./tools
 
 FROM alpine:3.22
 WORKDIR /src

@@ -1,0 +1,15 @@
+# Binaries
+/video-chat
+/app
+*.exe
+bin/
+
+# Local environment / secrets
+.env
+*.pem
+*.key
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store

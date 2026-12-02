@@ -3,6 +3,7 @@ package server
 import (
 	"flag"
 	"os"
+	"strings"
 	"time"
 	"video-chat/internal/handlers"
 	w "video-chat/pkg/webrtc"
@@ -32,7 +33,9 @@ func Run() error {
 	app := fiber.New(fiber.Config{Views: engine})
 
 	app.Use(logger.New())
-	app.Use(cors.New())
+	if origins := strings.TrimSpace(os.Getenv("ALLOWED_ORIGINS")); origins != "" {
+		app.Use(cors.New(cors.Config{AllowOrigins: origins}))
+	}
 
 	app.Get("/", handlers.Welcome)
 	app.Get("/room/create", handlers.RoomCreate)
@@ -44,14 +47,14 @@ func Run() error {
 
 	app.Get("/room/:uuid/chat/websocket", websocket.New(handlers.RoomChatWebsocket))
 	app.Get("/room/:uuid/viewer/websocket", websocket.New(handlers.RoomViewerWebsocket))
-	app.Get("/stream/:ssuid", handlers.Stream)
+	app.Get("/stream/:suuid", handlers.Stream)
 
-	app.Get("/stream/:ssuid/websocket", websocket.New(handlers.StreamWebsocket, websocket.Config{
+	app.Get("/stream/:suuid/websocket", websocket.New(handlers.StreamWebsocket, websocket.Config{
 		HandshakeTimeout: 10 * time.Second,
 	}))
 
-	app.Get("/stream/:ssuid/chat/websocket", websocket.New(handlers.StreamChatWebsocket))
-	app.Get("/stream/:ssuid/viewer/websocket", websocket.New(handlers.StreamViewerWebsocket))
+	app.Get("/stream/:suuid/chat/websocket", websocket.New(handlers.StreamChatWebsocket))
+	app.Get("/stream/:suuid/viewer/websocket", websocket.New(handlers.StreamViewerWebsocket))
 
 	app.Static("/", "./assets")
 

@@ -3,6 +3,7 @@ package webrtc
 import (
 	"encoding/json"
 	"log"
+	"os"
 	"sync"
 	"time"
 	"video-chat/pkg/chat"
@@ -18,22 +19,27 @@ var (
 	Streams   map[string]*Room
 )
 
-var (
-	turnConfig = webrtc.Configuration{
-		ICETransportPolicy: webrtc.ICETransportPolicyRelay,
-		ICEServers: []webrtc.ICEServer{
-			{
-				URLs: []string{"stun:turn.localhost:3478"},
-			},
-			{
-				URLs:           []string{"turn:turn.localhost:3478"},
-				Username:       "usama",
-				Credential:     "shoukat",
-				CredentialType: webrtc.ICECredentialTypePassword,
-			},
+var turnConfig = webrtc.Configuration{
+	ICETransportPolicy: webrtc.ICETransportPolicyRelay,
+	ICEServers: []webrtc.ICEServer{
+		{
+			URLs: []string{"stun:" + getenv("TURN_HOST", "turn.localhost:3478")},
 		},
+		{
+			URLs:           []string{"turn:" + getenv("TURN_HOST", "turn.localhost:3478")},
+			Username:       os.Getenv("TURN_USERNAME"),
+			Credential:     os.Getenv("TURN_PASSWORD"),
+			CredentialType: webrtc.ICECredentialTypePassword,
+		},
+	},
+}
+
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
 	}
-)
+	return fallback
+}
 
 type Room struct {
 	Peers *Peers
