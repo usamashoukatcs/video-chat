@@ -12,7 +12,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/websocket/v2"
 	guuid "github.com/google/uuid"
-	"github.com/pion/webrtc/v3"
+	"github.com/pion/webrtc/v4"
 )
 
 func RoomCreate(c *fiber.Ctx) error {
@@ -109,7 +109,12 @@ func roomViewerConn(c *websocket.Conn, p *w.Peers) {
 			if err != nil {
 				return
 			}
-			w.Write([]byte(fmt.Sprintf("%d", len(p.Connections))))
+			if _, err := w.Write([]byte(fmt.Sprintf("%d", len(p.Connections)))); err != nil {
+				return
+			}
+			if err := w.Close(); err != nil {
+				return
+			}
 		}
 	}
 }

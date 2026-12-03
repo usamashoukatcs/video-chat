@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	"github.com/gofiber/websocket/v2"
-	"github.com/pion/webrtc/v3"
+	"github.com/pion/webrtc/v4"
 )
 
 func RoomConn(c *websocket.Conn, p *Peers) {

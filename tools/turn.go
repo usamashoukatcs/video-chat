@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"syscall"
 
-	"github.com/pion/turn/v2"
+	"github.com/pion/turn/v5"
 )
 
 func main() {
@@ -41,11 +41,11 @@ func main() {
 
 	s, err := turn.NewServer(turn.ServerConfig{
 		Realm: *realm,
-		AuthHandler: func(username string, realm string, srcAddr net.Addr) ([]byte, bool) {
-			if key, ok := userMap[username]; ok {
-				return key, true
+		AuthHandler: func(ra *turn.RequestAttributes) (string, []byte, bool) {
+			if key, ok := userMap[ra.Username]; ok {
+				return ra.Username, key, true
 			}
-			return nil, false
+			return "", nil, false
 		},
 
 		PacketConnConfigs: []turn.PacketConnConfig{{

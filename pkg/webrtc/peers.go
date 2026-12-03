@@ -10,7 +10,7 @@ import (
 
 	"github.com/gofiber/websocket/v2"
 	"github.com/pion/rtcp"
-	"github.com/pion/webrtc/v3"
+	"github.com/pion/webrtc/v4"
 )
 
 var (

@@ -1,5 +1,7 @@
 # video-chat
 
+[![CI](https://github.com/usamashoukatcs/video-chat/actions/workflows/ci.yml/badge.svg)](https://github.com/usamashoukatcs/video-chat/actions/workflows/ci.yml)
+
 Browser-based group video calls with text chat, built in Go with Fiber and Pion WebRTC.
 
 ## Features
@@ -13,7 +15,7 @@ Browser-based group video calls with text chat, built in Go with Fiber and Pion 
 
 ## Tech stack
 
-Go 1.24 · Fiber v2 · Pion WebRTC v3 / TURN v2 · WebSockets · HTML templates and vanilla JavaScript · Docker
+Go 1.24+ · Fiber v2 · Pion WebRTC v4 / TURN v5 · WebSockets · HTML templates and vanilla JavaScript · Docker
 
 ## Structure
 
@@ -56,13 +58,14 @@ TURN server: `go run ./tools --public-ip <ip> --users name=password`
 - Chat messages are limited to 512 bytes and shown with `innerText`, which prevents HTML/script injection in the chat.
 - WebSocket connections use read deadlines and ping/pong keep-alives, and the room handshake has a 10-second timeout.
 - TLS is supported through the `--cert` / `--key` flags. In production, media between browsers and server is always encrypted by WebRTC (DTLS-SRTP).
+- Moved from Pion WebRTC v3 / TURN v2 to v4 / v5 to remove `pion/dtls/v2` (GO-2026-4479, no fix in v2). CI runs `govulncheck` and `gosec` on every push.
 
 ## Limitations and future work
 
 - There are no user accounts. Anyone who has a room link can join it.
 - WebSocket origin checks and rate limiting are not implemented.
 - Rooms are kept in memory and are not removed when they empty.
-- `pion/dtls/v2` has an advisory with no fix in v2 (GO-2026-4479). Moving to Pion v4 would resolve it.
+- The TURN tool in `tools/turn.go` uses a single relay port (50000), so it can relay only one allocation at a time.
 - The service worker caches some files that don't exist, so offline caching doesn't work yet.
 - No automated tests.
 
